@@ -4,12 +4,116 @@
   box-sizing: border-box;
 }
 
+:root {
+  /* Base scale tokens — override per breakpoint */
+  --scale: 1;
+  --fs-xs: clamp(9px, 1.2vw, 14px);
+  --fs-sm: clamp(10px, 1.4vw, 16px);
+  --fs-md: clamp(12px, 1.8vw, 20px);
+  --fs-lg: clamp(14px, 2.2vw, 28px);
+  --fs-xl: clamp(18px, 3vw, 42px);
+  --fs-2xl: clamp(24px, 4vw, 60px);
+  --fs-timer: clamp(28px, 4.5vw, 56px);
+  --fs-score: clamp(24px, 4vw, 50px);
+
+  --gap-xs: clamp(3px, 0.5vw, 8px);
+  --gap-sm: clamp(4px, 0.8vw, 12px);
+  --gap-md: clamp(6px, 1.2vw, 20px);
+  --gap-lg: clamp(10px, 2vw, 32px);
+
+  --pad-xs: clamp(4px, 0.6vw, 10px);
+  --pad-sm: clamp(6px, 1vw, 16px);
+  --pad-md: clamp(8px, 1.5vw, 24px);
+  --pad-lg: clamp(12px, 2vw, 36px);
+
+  --icon-sm: clamp(32px, 5vw, 64px);
+  --icon-lg: clamp(48px, 7vw, 88px);
+
+  --scoreboard-h: clamp(60px, 10vh, 100px);
+  --qpanel-maxh: 45vh;
+
+  --radius-sm: clamp(4px, 0.6vw, 8px);
+  --radius-md: clamp(6px, 1vw, 14px);
+  --radius-lg: clamp(10px, 1.5vw, 20px);
+}
+
+/* ─── Mobile portrait ≤ 479px ─────────────────────────────────────── */
+@media (max-width: 479px) {
+  :root {
+    --fs-timer: 32px;
+    --fs-score: 28px;
+    --scoreboard-h: 56px;
+    --qpanel-maxh: 55vh;
+  }
+}
+
+/* ─── Mobile landscape / small tablet 480-767px ───────────────────── */
+@media (min-width: 480px) and (max-width: 767px) {
+  :root {
+    --scoreboard-h: 64px;
+    --qpanel-maxh: 50vh;
+  }
+}
+
+/* ─── Tablet 768-1023px ───────────────────────────────────────────── */
+@media (min-width: 768px) and (max-width: 1023px) {
+  :root {
+    --scoreboard-h: 76px;
+    --qpanel-maxh: 44vh;
+  }
+}
+
+/* ─── Desktop 1024-1919px ─────────────────────────────────────────── */
+@media (min-width: 1024px) and (max-width: 1919px) {
+  :root {
+    --scoreboard-h: 90px;
+    --qpanel-maxh: 40vh;
+  }
+}
+
+/* ─── Large / IFP ≥ 1920px ────────────────────────────────────────── */
+@media (min-width: 1920px) {
+  :root {
+    --fs-xs: 14px;
+    --fs-sm: 16px;
+    --fs-md: 22px;
+    --fs-lg: 30px;
+    --fs-xl: 44px;
+    --fs-2xl: 64px;
+    --fs-timer: 64px;
+    --fs-score: 56px;
+    --scoreboard-h: 110px;
+    --qpanel-maxh: 36vh;
+    --icon-sm: 72px;
+    --icon-lg: 100px;
+  }
+}
+
+/* ─── Ultra-wide / 4K IFP ≥ 2560px ───────────────────────────────── */
+@media (min-width: 2560px) {
+  :root {
+    --fs-xs: 18px;
+    --fs-sm: 22px;
+    --fs-md: 28px;
+    --fs-lg: 38px;
+    --fs-xl: 56px;
+    --fs-2xl: 80px;
+    --fs-timer: 80px;
+    --fs-score: 70px;
+    --scoreboard-h: 140px;
+    --icon-sm: 90px;
+    --icon-lg: 120px;
+  }
+}
+
 body {
   font-family: 'Rajdhani', sans-serif;
   background: #1a0a00;
   overflow: hidden;
   height: 100vh;
   width: 100vw;
+  /* Prevent text scaling on mobile rotation */
+  -webkit-text-size-adjust: 100%;
 }
 
 #root {
@@ -17,6 +121,7 @@ body {
   height: 100%;
 }
 
+/* ─── Animations ──────────────────────────────────────────────────── */
 @keyframes pulseGold {
   0%, 100% { text-shadow: 0 0 10px #ffd700, 0 0 20px #ffa500; }
   50% { text-shadow: 0 0 20px #ffd700, 0 0 40px #ffa500, 0 0 60px #ff6600; }
@@ -80,23 +185,9 @@ body {
   75% { transform: scale(1.1) rotate(3deg); }
 }
 
-@keyframes stampedePanic {
-  0%, 100% { transform: rotate(0deg); }
-  25% { transform: rotate(-5deg) translateX(-2px); }
-  75% { transform: rotate(5deg) translateX(2px); }
-}
-
 @keyframes marqueeRope {
   0% { stroke-dashoffset: 0; }
   100% { stroke-dashoffset: -40; }
-}
-
-@keyframes ropeWiggle {
-  0%   { d: path("M 0,50 Q 200,48 400,50 Q 600,52 800,50"); }
-  25%  { d: path("M 0,50 Q 200,52 400,50 Q 600,48 800,50"); }
-  50%  { d: path("M 0,50 Q 200,48 400,52 Q 600,48 800,50"); }
-  75%  { d: path("M 0,50 Q 200,52 400,48 Q 600,52 800,50"); }
-  100% { d: path("M 0,50 Q 200,48 400,50 Q 600,52 800,50"); }
 }
 
 .screen-flash-correct {
@@ -105,4 +196,18 @@ body {
 
 .screen-flash-wrong {
   animation: wrongFlash 0.6s ease-out;
+}
+
+/* ─── Touch targets — 44px min for mobile ─────────────────────────── */
+@media (max-width: 767px) {
+  button {
+    min-height: 44px;
+    touch-action: manipulation;
+  }
+}
+
+/* ─── Scrollable question panel on very small screens ─────────────── */
+.question-panel-scroll {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }

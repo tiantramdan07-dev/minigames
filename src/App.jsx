@@ -5,6 +5,7 @@ import QuestionPanel from './components/QuestionPanel';
 import VictoryScreen from './components/VictoryScreen';
 import StartScreen from './components/StartScreen';
 import { questionBank, WINNING_SCORE, QUESTION_TIME } from './data/questions';
+import { useViewport } from './components/hooks/useViewport';
 
 function shuffleArray(arr) {
   const a = [...arr];
@@ -15,47 +16,35 @@ function shuffleArray(arr) {
   return a;
 }
 
-const REVEAL_DURATION = 2200; // ms to show result before next question
+const REVEAL_DURATION = 2200;
 
 export default function App() {
-  const [gameState, setGameState] = useState('start'); // 'start' | 'playing' | 'victory'
+  const [gameState, setGameState] = useState('start');
   const [teamNames, setTeamNames] = useState({ A: 'Tim Merah', B: 'Tim Biru' });
-
-  // Scores
   const [scoreA, setScoreA] = useState(0);
   const [scoreB, setScoreB] = useState(0);
-
-  // Question queue
   const [questions, setQuestions] = useState([]);
   const [qIndex, setQIndex] = useState(0);
-
-  // Per-round answers: -1 = not answered yet
   const [answerA, setAnswerA] = useState(-1);
   const [answerB, setAnswerB] = useState(-1);
-  const [resultA, setResultA] = useState(null); // null | 'correct' | 'wrong'
+  const [resultA, setResultA] = useState(null);
   const [resultB, setResultB] = useState(null);
   const [isRevealing, setIsRevealing] = useState(false);
-
-  // Timer
   const [timeLeft, setTimeLeft] = useState(QUESTION_TIME);
   const timerRef = useRef(null);
   const revealTimerRef = useRef(null);
-
-  // Rope position: negative = A winning, positive = B winning
   const [ropePosition, setRopePosition] = useState(0);
-  // Anim state for characters
   const [animState, setAnimState] = useState({ A: 'idle', B: 'idle' });
-
-  // Winner
   const [winner, setWinner] = useState(null);
   const [totalAnswered, setTotalAnswered] = useState(0);
+  const [flashClass, setFlashClass] = useState('');
+
+  const { isMobile, isSmallTablet, isTouch } = useViewport();
+  const compact = isMobile || isSmallTablet;
 
   const currentQuestion = questions[qIndex] || null;
 
-  // Flash state
-  const [flashClass, setFlashClass] = useState('');
-
-  // Keyboard handler for Team A (keys 1,2,3,4)
+  // Keyboard handler for Team A
   const handleKeyDown = useCallback((e) => {
     if (gameState !== 'playing' || isRevealing) return;
     const keyMap = { '1': 0, '2': 1, '3': 2, '4': 3 };
@@ -69,20 +58,16 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [handleKeyDown]);
 
-  // Start game
   function startGame(nameA, nameB) {
     setTeamNames({ A: nameA, B: nameB });
     const shuffled = shuffleArray(questionBank);
     setQuestions(shuffled);
     setQIndex(0);
-    setScoreA(0);
-    setScoreB(0);
+    setScoreA(0); setScoreB(0);
     setRopePosition(0);
     setAnimState({ A: 'idle', B: 'idle' });
-    setAnswerA(-1);
-    setAnswerB(-1);
-    setResultA(null);
-    setResultB(null);
+    setAnswerA(-1); setAnswerB(-1);
+    setResultA(null); setResultB(null);
     setIsRevealing(false);
     setWinner(null);
     setTotalAnswered(0);
@@ -90,10 +75,8 @@ export default function App() {
     setGameState('playing');
   }
 
-  // Timer countdown
   useEffect(() => {
     if (gameState !== 'playing' || isRevealing) return;
-
     timerRef.current = setInterval(() => {
       setTimeLeft(t => {
         if (t <= 1) {
@@ -104,11 +87,9 @@ export default function App() {
         return t - 1;
       });
     }, 1000);
-
     return () => clearInterval(timerRef.current);
   }, [gameState, isRevealing, qIndex]);
 
-  // When both teams have answered, trigger reveal
   useEffect(() => {
     if (gameState !== 'playing' || isRevealing) return;
     if (answerA >= 0 && answerB >= 0) {
@@ -128,15 +109,9 @@ export default function App() {
     setResultA(selA >= 0 ? (aCorrect ? 'correct' : 'wrong') : 'wrong');
     setResultB(selB >= 0 ? (bCorrect ? 'correct' : 'wrong') : 'wrong');
 
-    // Update scores and rope
-    let newScoreA = scoreA;
-    let newScoreB = scoreB;
-    let newRope = ropePosition;
-
+    let newScoreA = scoreA, newScoreB = scoreB, newRope = ropePosition;
     if (aCorrect) { newScoreA += 1; newRope -= 1; }
     if (bCorrect) { newScoreB += 1; newRope += 1; }
-
-    // Clamp rope
     newRope = Math.max(-5, Math.min(5, newRope));
 
     setScoreA(newScoreA);
@@ -144,18 +119,13 @@ export default function App() {
     setRopePosition(newRope);
     setTotalAnswered(p => p + 1);
 
-    // Anim state
     setAnimState({
       A: aCorrect ? 'pulling' : (selA < 0 ? 'idle' : 'stumbling'),
       B: bCorrect ? 'pulling' : (selB < 0 ? 'idle' : 'stumbling'),
     });
 
-    // Flash
-    if (aCorrect && bCorrect) setFlashClass('');
-    else if (aCorrect) setFlashClass('screen-flash-correct');
-    else if (bCorrect) setFlashClass('');
+    if (aCorrect && !bCorrect) setFlashClass('screen-flash-correct');
 
-    // Check win condition
     const checkWin = (scoreVal, team) => {
       if (scoreVal >= WINNING_SCORE) {
         setTimeout(() => {
@@ -168,26 +138,20 @@ export default function App() {
     };
 
     if (!checkWin(newScoreA, 'A') && !checkWin(newScoreB, 'B')) {
-      // Advance to next question after delay
-      revealTimerRef.current = setTimeout(() => {
-        nextQuestion();
-      }, REVEAL_DURATION);
+      revealTimerRef.current = setTimeout(nextQuestion, REVEAL_DURATION);
     }
   }
 
   function nextQuestion() {
     setQIndex(i => i + 1);
-    setAnswerA(-1);
-    setAnswerB(-1);
-    setResultA(null);
-    setResultB(null);
+    setAnswerA(-1); setAnswerB(-1);
+    setResultA(null); setResultB(null);
     setIsRevealing(false);
     setAnimState({ A: 'idle', B: 'idle' });
     setTimeLeft(QUESTION_TIME);
     setFlashClass('');
   }
 
-  // If questions run out, loop
   useEffect(() => {
     if (gameState === 'playing' && questions.length > 0 && qIndex >= questions.length) {
       setQIndex(0);
@@ -216,59 +180,58 @@ export default function App() {
       background: '#1a0a00',
       overflow: 'hidden',
       transition: 'background 0.1s',
+      /* Safe area for notched phones */
+      paddingTop: 'env(safe-area-inset-top)',
+      paddingBottom: 'env(safe-area-inset-bottom)',
+      paddingLeft: 'env(safe-area-inset-left)',
+      paddingRight: 'env(safe-area-inset-right)',
     }}>
-      {/* Scoreboard */}
       <Scoreboard
-        scoreA={scoreA}
-        scoreB={scoreB}
-        timeLeft={timeLeft}
-        winningScore={WINNING_SCORE}
+        scoreA={scoreA} scoreB={scoreB}
+        timeLeft={timeLeft} winningScore={WINNING_SCORE}
         activeTeam={answerA < 0 && answerB >= 0 ? 'A' : answerB < 0 && answerA >= 0 ? 'B' : null}
       />
 
-      {/* Arena */}
       <Arena
         ropePosition={ropePosition}
         lastScored={resultA === 'correct' ? 'A' : resultB === 'correct' ? 'B' : null}
         animState={animState}
       />
 
-      {/* Question panel */}
       <QuestionPanel
         question={currentQuestion}
-        answerA={answerA}
-        answerB={answerB}
-        onAnswerA={handleAnswerA}
-        onAnswerB={handleAnswerB}
-        resultA={resultA}
-        resultB={resultB}
+        answerA={answerA} answerB={answerB}
+        onAnswerA={handleAnswerA} onAnswerB={handleAnswerB}
+        resultA={resultA} resultB={resultB}
         isRevealing={isRevealing}
         timeLeft={timeLeft}
       />
 
-      {/* Keyboard hint overlay */}
-      {!isRevealing && (answerA < 0) && (
+      {/* Keyboard hint — only on non-touch devices */}
+      {!isTouch && !isRevealing && answerA < 0 && (
         <div style={{
-          position: 'absolute', bottom: '220px', left: '20px',
+          position: 'absolute',
+          bottom: compact ? '160px' : '220px',
+          left: compact ? '8px' : '20px',
           background: 'rgba(192,57,43,0.85)',
           border: '1px solid #ff4444',
           borderRadius: '8px',
-          padding: '6px 12px',
+          padding: compact ? '4px 8px' : '6px 12px',
           color: 'white',
-          fontFamily: 'Rajdhani', fontSize: '11px', fontWeight: 600,
+          fontFamily: 'Rajdhani',
+          fontSize: compact ? '10px' : '11px',
+          fontWeight: 600,
           letterSpacing: '1px',
           pointerEvents: 'none',
+          zIndex: 10,
         }}>
           🦁 Tim A: Tekan 1 / 2 / 3 / 4
         </div>
       )}
 
-      {/* Victory overlay */}
       {gameState === 'victory' && winner && (
         <VictoryScreen
-          winner={winner}
-          scoreA={scoreA}
-          scoreB={scoreB}
+          winner={winner} scoreA={scoreA} scoreB={scoreB}
           totalQuestions={totalAnswered}
           onRestart={() => setGameState('start')}
         />
