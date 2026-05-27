@@ -255,7 +255,7 @@ function TeamAnswerPanel({ team, color, glowColor, label, icon, answers, selecte
         {result === 'correct' ? '✓ BENAR! +1 POIN' :
          result === 'wrong' ? '✗ SALAH!' :
          selected >= 0 ? '⏳ Menunggu...' :
-         `⚡ Giliran Tim ${team}`}
+         `⚡ Tim ${team}`}
       </div>
     </div>
   );
