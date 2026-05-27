@@ -1,0 +1,108 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Rajdhani', sans-serif;
+  background: #1a0a00;
+  overflow: hidden;
+  height: 100vh;
+  width: 100vw;
+}
+
+#root {
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes pulseGold {
+  0%, 100% { text-shadow: 0 0 10px #ffd700, 0 0 20px #ffa500; }
+  50% { text-shadow: 0 0 20px #ffd700, 0 0 40px #ffa500, 0 0 60px #ff6600; }
+}
+
+@keyframes ropeShake {
+  0%, 100% { transform: scaleX(1); }
+  25% { transform: scaleX(1.005) scaleY(0.995); }
+  75% { transform: scaleX(0.995) scaleY(1.005); }
+}
+
+@keyframes pullLeft {
+  0% { transform: translateX(0); }
+  50% { transform: translateX(-3px); }
+  100% { transform: translateX(0); }
+}
+
+@keyframes pullRight {
+  0% { transform: translateX(0); }
+  50% { transform: translateX(3px); }
+  100% { transform: translateX(0); }
+}
+
+@keyframes floatIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes timerBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+@keyframes scorePopRed {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.4); color: #ff4444; }
+  100% { transform: scale(1); }
+}
+
+@keyframes scorePopBlue {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.4); color: #4488ff; }
+  100% { transform: scale(1); }
+}
+
+@keyframes correctFlash {
+  0% { background: rgba(0,200,0,0); }
+  30% { background: rgba(0,200,0,0.3); }
+  100% { background: rgba(0,200,0,0); }
+}
+
+@keyframes wrongFlash {
+  0% { background: rgba(200,0,0,0); }
+  30% { background: rgba(200,0,0,0.3); }
+  100% { background: rgba(200,0,0,0); }
+}
+
+@keyframes victoryBounce {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  25% { transform: scale(1.1) rotate(-3deg); }
+  75% { transform: scale(1.1) rotate(3deg); }
+}
+
+@keyframes stampedePanic {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-5deg) translateX(-2px); }
+  75% { transform: rotate(5deg) translateX(2px); }
+}
+
+@keyframes marqueeRope {
+  0% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -40; }
+}
+
+@keyframes ropeWiggle {
+  0%   { d: path("M 0,50 Q 200,48 400,50 Q 600,52 800,50"); }
+  25%  { d: path("M 0,50 Q 200,52 400,50 Q 600,48 800,50"); }
+  50%  { d: path("M 0,50 Q 200,48 400,52 Q 600,48 800,50"); }
+  75%  { d: path("M 0,50 Q 200,52 400,48 Q 600,52 800,50"); }
+  100% { d: path("M 0,50 Q 200,48 400,50 Q 600,52 800,50"); }
+}
+
+.screen-flash-correct {
+  animation: correctFlash 0.6s ease-out;
+}
+
+.screen-flash-wrong {
+  animation: wrongFlash 0.6s ease-out;
+}
