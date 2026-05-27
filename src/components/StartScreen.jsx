@@ -72,7 +72,7 @@ export default function StartScreen({ onStart }) {
             color: '#c8a45a',
             fontFamily: 'Rajdhani', fontWeight: 600, letterSpacing: '3px',
           }}>
-            🏛 Teka-Teki Bahasa Jawa 🏛
+            Teka-Teki Pembelajaran
           </div>
         </div>
 
