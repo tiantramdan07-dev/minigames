@@ -64,7 +64,7 @@ export default function StartScreen({ onStart }) {
             letterSpacing: '2px',
             marginBottom: '6px',
           }}>
-            TARIK CANGKRIMAN
+            TARIK TAMBANG
           </div>
 
           <div style={{
