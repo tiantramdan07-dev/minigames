@@ -90,7 +90,7 @@ export default function StartScreen({ onStart }) {
             fontSize: compact ? '12px' : isLarge ? '17px' : '14px',
             lineHeight: 1.6, margin: 0
           }}>
-            Dua tim bersaing menjawab cangkriman Bahasa Jawa secara{' '}
+            Dua tim bersaing menjawab pertanyaan dengan benar secara{' '}
             <strong style={{color:'#ffd700'}}>bersamaan</strong>.
             Tim yang lebih banyak menjawab benar mencapai{' '}
             <strong style={{color:'#ffd700'}}>{WINNING_SCORE} poin</strong>{' '}
